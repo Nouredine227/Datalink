@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Datalink Internet - Jeu Concours</title>
+<style>
+body { font-family:'Poppins',sans-serif; text-align:center; background:linear-gradient(135deg,#007bff,#00c6ff); margin:0; padding:0; color:#fff; min-height:100vh; display:flex; align-items:center; justify-content:center; }
+.container { max-width:600px; background:rgba(0,0,0,0.6); border-radius:20px; padding:30px; box-shadow:0 10px 25px rgba(0,0,0,0.4); animation:fadeIn 1s ease; }
+h1,h2 { margin-bottom:15px; } h1{font-size:2em;}
+button { background: linear-gradient(90deg,#ff9800,#ff5722); color:#fff; padding:12px 24px; border:none; border-radius:25px; cursor:pointer; margin:10px; font-size:1em; font-weight:bold; transition:transform 0.2s, box-shadow 0.3s;}
+button:hover { transform: scale(1.05); box-shadow:0 5px 15px rgba(0,0,0,0.3);}
+button:disabled{background:#ccc; cursor:not-allowed;}
+.hidden{display:none;}
+.quiz-question{margin:20px 0; text-align:left; background:rgba(255,255,255,0.1); padding:10px; border-radius:10px;}
+input[type=radio]{margin:5px;}
+.gift-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin-top:20px; justify-items:center;}
+.gift{width:100px; height:100px; background:linear-gradient(145deg,#ffeb3b,#fbc02d); border-radius:15px; cursor:pointer; font-size:1.5em; display:flex; align-items:center; justify-content:center; transition:transform 0.3s;}
+.gift:hover{transform: scale(1.1) rotate(-3deg);}
+.disabled{opacity:0.4; pointer-events:none;}
+.progress-bar{width:100%; background:#444; border-radius:20px; margin:20px 0; height:30px; overflow:hidden; position:relative;}
+.progress{background: linear-gradient(90deg,#4caf50,#8bc34a); height:100%; width:0%; border-radius:20px; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:bold; transition:width 0.5s;}
+a button{background:linear-gradient(90deg,#00c6ff,#0072ff);}
+.popup{position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); display:flex; justify-content:center; align-items:center; visibility:hidden;}
+.popup-content{background:#fff; color:#333; border-radius:12px; padding:25px; text-align:center; width:80%; max-width:350px; animation:pop 0.4s ease;}
+@keyframes pop{from{transform:scale(0.5); opacity:0;} to{transform:scale(1); opacity:1;}}
+.btn {margin-top:15px; padding:10px 20px; background:#4facfe; color:#fff; border:none; border-radius:8px; cursor:pointer; font-size:16px;}
+.confetti{position:fixed; width:10px; height:10px; background:red; animation:fall 3s linear forwards;}
+@keyframes fall{to{transform:translateY(100vh) rotate(720deg); opacity:0;}}
+@keyframes fadeIn{from{opacity:0; transform:translateY(20px);} to{opacity:1; transform:translateY(0);}}
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- HOME -->
+<div id="home">
+<h1>🔥 Datalink Internet 🔥</h1>
+<p>Réponds au quiz, ouvre les boîtes cadeaux 🎁 et tente de gagner ton bonus internet gratuit 🚀</p>
+<button onclick="startQuiz()">Commencer l'aventure</button>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz" class="hidden">
+<h2>📝 Quiz Datalink</h2>
+<div class="quiz-question"><p>1. Quel opérateur utilise Datalink ?</p>
+<label><input type="radio" name="q1"> Airtel</label><br>
+<label><input type="radio" name="q1"> Moov</label><br>
+<label><input type="radio" name="q1"> Orange</label></div>
+<div class="quiz-question"><p>2. Combien de catégories de forfaits propose Datalink ?</p>
+<label><input type="radio" name="q2"> 2</label><br>
+<label><input type="radio" name="q2"> 3</label><br>
+<label><input type="radio" name="q2"> 4</label></div>
+<div class="quiz-question"><p>3. Que peut-on acheter via Datalink ?</p>
+<label><input type="radio" name="q3"> Forfaits internet</label><br>
+<label><input type="radio" name="q3"> Chaussures</label><br>
+<label><input type="radio" name="q3"> Vêtements</label></div>
+<div class="quiz-question"><p>4. Datalink est basé dans quel pays ?</p>
+<label><input type="radio" name="q4"> Niger</label><br>
+<label><input type="radio" name="q4"> Sénégal</label><br>
+<label><input type="radio" name="q4"> Côte d'Ivoire</label></div>
+<button onclick="finishQuiz()">✅ Valider mes réponses</button>
+</div>
+
+<!-- GIFTS -->
+<div id="gifts" class="hidden">
+<h2>🎁 Choisis ta boîte magique</h2>
+<p>Tu as <span id="attempts">3</span> tentatives 💡</p>
+<div class="gift-grid" id="giftGrid"></div>
+</div>
+
+<!-- SHARE -->
+<div id="share" class="hidden">
+<h2>📢 Partage pour continuer</h2>
+<p id="shareText">Partage à 10 personnes pour recevoir ton lot 🎁</p>
+<button id="shareBtn">📲 Partager maintenant</button>
+<div class="progress-bar"><div class="progress" id="progress">0%</div></div>
+<p id="shareCount">0/10 partages</p>
+<button id="claimBtn" class="hidden" onclick="claimBonus()">🎉 Réclamer mon bonus</button>
+</div>
+
+<!-- CLAIM -->
+<div id="claim" class="hidden">
+<h2>🎊 Félicitations 🎊</h2>
+<p>Ton bonus sera crédité dans l’app Datalink Internet.</p>
+<a href="https://linktr.ee/Datalinkinternet227" target="_blank"><button>⬇️ Télécharger Datalink Internet</button></a>
+</div>
+
+<!-- POPUP -->
+<div class="popup" id="popup">
+<div class="popup-content">
+<h2 id="popup-text"></h2>
+<div id="popup-gifts" style="font-size:2em; margin:10px 0;">🎁</div>
+<button class="btn" id="popupCloseBtn">Fermer</button>
+</div>
+</div>
+
+</div>
+
+<script>
+let attempts = 3, hasWon = false, shares = 0, maxShare = 10;
+const giftGrid = document.getElementById('giftGrid');
+const triesEl = document.getElementById('attempts');
+const popup = document.getElementById('popup');
+const popupText = document.getElementById('popup-text');
+const popupCloseBtn = document.getElementById('popupCloseBtn');
+const progressEl = document.getElementById('progress');
+const shareCount = document.getElementById('shareCount');
+const claimBtn = document.getElementById('claimBtn');
+const shareBtn = document.getElementById('shareBtn');
+
+function startQuiz(){
+    document.getElementById('home').classList.add('hidden');
+    document.getElementById('quiz').classList.remove('hidden');
+}
+
+function finishQuiz(){
+    document.getElementById('quiz').classList.add('hidden');
+    startGifts();
+}
+
+function startGifts(){
+    document.getElementById('gifts').classList.remove('hidden');
+    giftGrid.innerHTML='';
+    for(let i=0;i<9;i++){
+        const box=document.createElement('div');
+        box.classList.add('gift');
+        box.dataset.index=i;
+        box.innerText='🎁';
+        box.addEventListener('click',()=>openGift(box));
+        giftGrid.appendChild(box);
+    }
+}
+
+function openGift(box){
+    if(attempts<=0) return;
+    attempts--;
+    triesEl.textContent = attempts;
+    let winRate = 0.15;
+    let win = !hasWon && Math.random() < winRate;
+    if(win){ hasWon = true; showPopup("🎊 Félicitations ! 🎊", true); setTimeout(startSharing,2000); }
+    else {
+        if(attempts<=0){ showPopup("😢 Tu n'as rien gagné après tes 3 tentatives.", false); setTimeout(startSharing,5000); }
+        else { showPopup("😢 Dommage, cette boîte est vide.", false); }
+    }
+    box.classList.add('disabled');
+}
+
+function showPopup(message, celebrate=false){
+    popupText.textContent = message;
+    popup.style.visibility='visible';
+    if(celebrate) createConfetti();
+}
+
+popupCloseBtn.addEventListener('click', ()=>{ popup.style.visibility='hidden'; });
+
+function createConfetti(){
+    for(let i=0;i<30;i++){
+        const conf=document.createElement('div');
+        conf.classList.add('confetti');
+        conf.style.left=Math.random()*100+'vw';
+        conf.style.background=['#ff0','#f00','#0f0','#0ff','#f0f'][Math.floor(Math.random()*5)];
+        document.body.appendChild(conf);
+        setTimeout(()=>conf.remove(),3000);
+    }
+}
+
+function startSharing(){
+    document.getElementById('gifts').classList.add('hidden');
+    document.getElementById('share').classList.remove('hidden');
+    shares=0;
+    updateShareProgress();
+}
+
+shareBtn.addEventListener('click', ()=>{
+    // Ouvre WhatsApp avec message prédéfini
+    const url = `https://api.whatsapp.com/send?text=Viens%20jouer%20au%20jeu%20Datalink%20Internet%20et%20gagne%20ton%20bonus!`;
+    window.open(url,'_blank');
+
+    // Attente 5 secondes avant de compter le partage
+    shareBtn.disabled = true;
+    setTimeout(()=>{
+        shares++;
+        updateShareProgress();
+        shareBtn.disabled = false;
+        if(shares>=maxShare){
+            claimBtn.classList.remove('hidden');
+        }
+    },5000);
+});
+
+function updateShareProgress(){
+    shareCount.textContent = `${shares}/${maxShare} partages`;
+    progressEl.style.width = `${(shares/maxShare)*100}%`;
+    progressEl.textContent = `${Math.floor((shares/maxShare)*100)}%`;
+}
+
+function claimBonus(){
+    document.getElementById('share').classList.add('hidden');
+    document.getElementById('claim').classList.remove('hidden');
+}
+</script>
+</body>
+</html>
